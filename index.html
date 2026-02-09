@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Rotor Encryption Machine</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      color: #333;
+      padding: 10px;
+    }
+    
+    h2 {
+      margin-top: 15px;
+      margin-bottom: 10px;
+      color: #1565c0;
+      text-align: center;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+      font-size: 1.8rem;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      max-width: 800px;
+      line-height: 1.4;
+    }
+    
+    .main-container {
+      display: flex;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 1400px;
+      gap: 20px;
+      justify-content: center;
+    }
+    
+    .panel {
+      background-color: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .visualization-container {
+      flex: 1 1 600px;
+      min-width: 300px;
+    }
+    
+    .wiring-container {
+      flex: 1 1 400px;
+      min-width: 300px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    .step-by-step-container {
+      width: 100%;
+      max-width: 1400px;
+      margin-top: 20px;
+    }
+    
+    #three-container {
+      width: 100%;
+      height: 400px;
+      background: linear-gradient(145deg, #bbdefb, #90caf9);
+      border-radius: 10px;
+      cursor: grab;
+      border: 1px solid #90caf9;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    #three-container:active {
+      cursor: grabbing;
+    }
+    
+    #wiring-diagram {
+      width: 100%;
+      background-color: #f9f9f9;
+      border-radius: 10px;
+      padding: 15px;
+      overflow-y: auto;
+      border: 1px solid #e0e0e0;
+    }
+    
+    #step-by-step {
+      width: 100%;
+      background-color: #f9f9f9;
+      border-radius: 10px;
+      padding: 15px;
+      max-height: 500px;
+      overflow-y: auto;
+      border: 1px solid #e0e0e0;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+    }
+    
+    .step-title {
+      font-weight: bold;
+      color: #1976d2;
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid #1976d2;
+    }
+    
+    .step-entry {
+      margin-bottom: 8px;
+      padding: 8px;
+      border-radius: 4px;
+      background-color: white;
+      border-left: 4px solid #1976d2;
+    }
+    
+    .step-entry:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+    
+    .step-input {
+      color: #d32f2f;
+      font-weight: bold;
+    }
+    
+    .step-output {
+      color: #388e3c;
+      font-weight: bold;
+    }
+    
+    .step-rotor {
+      color: #7b1fa2;
+      font-weight: bold;
+    }
+    
+    .controls-panel {
+      width: 100%;
+      max-width: 1200px;
+      margin: 10px 0;
+    }
+    
+    .rotor-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 15px;
+      padding: 15px;
+      background-color: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+    
+    .rotor-control {
+      flex: 1;
+      min-width: 150px;
+    }
+    
+    .rotor-control label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #1976d2;
+    }
+    
+    .rotor-control select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      background-color: #f5f5f5;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      transition: all 0.3s;
+    }
+    
+    .rotor-control select:focus {
+      outline: none;
+      border-color: #1976d2;
+      box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
+    }
+    
+    .text-processing {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .text-area-container {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    
+    .text-area-container label {
+      font-weight: 600;
+      color: #1976d2;
+    }
+    
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      font-size: 16px;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      resize: vertical;
+      font-family: 'Consolas', monospace;
+      transition: all 0.3s;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: #1976d2;
+      box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
+    }
+    
+    #outputText {
+      background-color: #f9f9f9;
+    }
+    
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    
+    button {
+      padding: 12px 24px;
+      font-size: 16px;
+      margin: 0;
+      background: linear-gradient(to bottom, #1976d2, #1565c0);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+      flex: 1;
+      min-width: 140px;
+    }
+    
+    button:hover {
+      background: linear-gradient(to bottom, #1565c0, #0d47a1);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 8px rgba(0,0,0,0.15);
+    }
+    
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .encrypt-btn {
+      background: linear-gradient(to bottom, #2e7d32, #1b5e20);
+    }
+    
+    .encrypt-btn:hover {
+      background: linear-gradient(to bottom, #1b5e20, #0d3c0d);
+    }
+    
+    .decrypt-btn {
+      background: linear-gradient(to bottom, #c2185b, #880e4f);
+    }
+    
+    .decrypt-btn:hover {
+      background: linear-gradient(to bottom, #880e4f, #5c0a35);
+    }
+    
+    .reset-btn {
+      background: linear-gradient(to bottom, #f57c00, #e65100);
+    }
+    
+    .reset-btn:hover {
+      background: linear-gradient(to bottom, #e65100, #b23c00);
+    }
+    
+    .step-btn {
+      background: linear-gradient(to bottom, #7b1fa2, #4a148c);
+    }
+    
+    .step-btn:hover {
+      background: linear-gradient(to bottom, #4a148c, #38006b);
+    }
+    
+    .position-indicator {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+      padding: 10px;
+      background-color: #e8f4fd;
+      border-radius: 8px;
+      border: 1px solid #bbdefb;
+    }
+    
+    .position-item {
+      text-align: center;
+      padding: 8px 12px;
+      background-color: white;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .position-label {
+      font-size: 0.8rem;
+      color: #666;
+      margin-bottom: 3px;
+    }
+    
+    .position-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #1976d2;
+    }
+    
+    .wiring-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2px 0;
+      font-family: 'Courier New', monospace;
+      padding: 2px 0;
+    }
+    
+    .wiring-line:nth-child(even) {
+      background-color: rgba(0,0,0,0.02);
+    }
+    
+    .wiring-letter {
+      width: 24px;
+      height: 24px;
+      text-align: center;
+      line-height: 24px;
+      font-weight: bold;
+      background-color: #f5f5f5;
+      border-radius: 4px;
+      border: 1px solid #e0e0e0;
+    }
+    
+    .active-wiring {
+      background-color: #ffeb3b !important;
+      border-color: #ff9800 !important;
+      font-weight: bold;
+    }
+    
+    .wiring-connection {
+      flex-grow: 1;
+      border-top: 1px dashed #999;
+      margin: 0 10px;
+      position: relative;
+    }
+    
+    .active-connection {
+      border-top: 2px solid #ff9800 !important;
+    }
+    
+    .rotor-title {
+      font-weight: bold;
+      margin: 15px 0 8px 0;
+      color: #333;
+      padding-bottom: 5px;
+      border-bottom: 2px solid #1976d2;
+      background-color: rgba(25, 118, 210, 0.05);
+      padding: 8px;
+      border-radius: 4px;
+    }
+    
+    .rotor-title:first-child {
+      margin-top: 0;
+    }
+    
+    .instructions {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: #666;
+      text-align: center;
+      max-width: 800px;
+      line-height: 1.5;
+      padding: 0 10px;
+    }
+    
+    /* Media Queries for Responsive Design */
+    @media (max-width: 1024px) {
+      .main-container {
+        max-width: 100%;
+      }
+      
+      .step-by-step-container {
+        max-width: 100%;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      h2 {
+        font-size: 1.5rem;
+      }
+      
+      .main-container {
+        gap: 15px;
+      }
+      
+      #three-container, #wiring-diagram {
+        height: 350px;
+      }
+      
+      #step-by-step {
+        max-height: 400px;
+      }
+      
+      .rotor-controls {
+        gap: 10px;
+      }
+      
+      .rotor-control {
+        min-width: 120px;
+      }
+      
+      button {
+        padding: 10px 16px;
+        font-size: 15px;
+        min-width: 120px;
+      }
+      
+      .position-item {
+        padding: 6px 8px;
+      }
+      
+      .position-value {
+        font-size: 1.3rem;
+      }
+      
+      .step-entry {
+        font-size: 0.85rem;
+        padding: 6px;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      body {
+        padding: 8px;
+      }
+      
+      h2 {
+        font-size: 1.3rem;
+      }
+      
+      .subtitle {
+        font-size: 0.85rem;
+      }
+      
+      #three-container, #wiring-diagram {
+        height: 300px;
+      }
+      
+      #step-by-step {
+        max-height: 350px;
+      }
+      
+      .rotor-control {
+        min-width: 100%;
+      }
+      
+      .buttons {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+        min-width: 100%;
+      }
+      
+      .position-indicator {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .position-item {
+        width: 80%;
+      }
+      
+      textarea {
+        font-size: 15px;
+      }
+      
+      .wiring-letter {
+        width: 22px;
+        height: 22px;
+        line-height: 22px;
+        font-size: 0.9rem;
+      }
+      
+      .step-entry {
+        font-size: 0.8rem;
+      }
+    }
+    
+    @media (max-width: 400px) {
+      #three-container, #wiring-diagram {
+        height: 250px;
+      }
+      
+      #step-by-step {
+        max-height: 300px;
+      }
+      
+      h2 {
+        font-size: 1.2rem;
+      }
+      
+      .panel {
+        padding: 10px;
+      }
+      
+      .rotor-title {
+        font-size: 0.9rem;
+      }
+    }
+    
+    /* Scrollbar styling */
+    #wiring-diagram::-webkit-scrollbar,
+    #step-by-step::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    #wiring-diagram::-webkit-scrollbar-track,
+    #step-by-step::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+    
+    #wiring-diagram::-webkit-scrollbar-thumb,
+    #step-by-step::-webkit-scrollbar-thumb {
+      background: #bbdefb;
+      border-radius: 4px;
+    }
+    
+    #wiring-diagram::-webkit-scrollbar-thumb:hover,
+    #step-by-step::-webkit-scrollbar-thumb:hover {
+      background: #90caf9;
+    }
+  </style>
+  <script src="https://unpkg.com/three@0.148.0/build/three.min.js"></script>
+</head>
+<body>
+
+  <h2>3D Rotor Encryption Machine</h2>
+  <div class="subtitle">Simulation of an Enigma machine with interactive 3D rotors. Drag to rotate the 3D view. See step-by-step encryption/decryption process below.</div>
+  
+  <div class="main-container">
+    <div class="panel visualization-container">
+      <div id="three-container"></div>
+    </div>
+    
+    <div class="panel wiring-container">
+      <div id="wiring-diagram">
+        <!-- Wiring diagram will be displayed here -->
+      </div>
+    </div>
+  </div>
+
+  <div class="panel controls-panel">
+    <div class="position-indicator">
+      <div class="position-item">
+        <div class="position-label">Rotor 1 Position</div>
+        <div class="position-value" id="pos1">A</div>
+      </div>
+      <div class="position-item">
+        <div class="position-label">Rotor 2 Position</div>
+        <div class="position-value" id="pos2">A</div>
+      </div>
+      <div class="position-item">
+        <div class="position-label">Rotor 3 Position</div>
+        <div class="position-value" id="pos3">A</div>
+      </div>
+    </div>
+    
+    <div class="rotor-controls">
+      <div class="rotor-control">
+        <label for="rotor1">Rotor 1 Position:</label>
+        <select id="rotor1" onchange="setRotorPosition(0)">
+          <!-- A-Z options added by script -->
+        </select>
+      </div>
+
+      <div class="rotor-control">
+        <label for="rotor2">Rotor 2 Position:</label>
+        <select id="rotor2" onchange="setRotorPosition(1)"></select>
+      </div>
+
+      <div class="rotor-control">
+        <label for="rotor3">Rotor 3 Position:</label>
+        <select id="rotor3" onchange="setRotorPosition(2)"></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-processing">
+    <div class="text-area-container">
+      <label for="inputText">Input Text:</label>
+      <textarea id="inputText" placeholder="Enter text to encrypt or decrypt...">HELLO WORLD</textarea>
+    </div>
+    
+    <div class="buttons">
+      <button class="encrypt-btn" onclick="encryptText()">Encrypt</button>
+      <button class="decrypt-btn" onclick="decryptText()">Decrypt</button>
+      <button class="step-btn" onclick="processStepByStep()">Step-by-Step</button>
+      <button class="reset-btn" onclick="resetRotors()">Reset Rotors</button>
+    </div>
+    
+    <div class="text-area-container">
+      <label for="outputText">Output Text:</label>
+      <textarea id="outputText" readonly placeholder="Encrypted/decrypted text will appear here..."></textarea>
+    </div>
+  </div>
+
+  <div class="panel step-by-step-container">
+    <div class="step-title">Step-by-Step Encryption/Decryption Process</div>
+    <div id="step-by-step">
+      <!-- Step-by-step process will be displayed here -->
+      <div class="step-entry">Welcome to the Rotor Encryption Machine. Enter text above and click "Encrypt", "Decrypt", or "Step-by-Step" to see the process.</div>
+    </div>
+  </div>
+
+  <div class="instructions">
+    <strong>How to use:</strong> Set rotor positions manually using the dropdowns or let them rotate automatically during encryption/decryption. 
+    Drag the 3D visualization to rotate the view. The wiring diagram shows the current internal connections of each rotor.
+    The step-by-step section shows each character's journey through the rotors.
+  </div>
+
+  <script>
+    let scene, camera, renderer, rotors = [], rotorGroup;
+    let isDecrypting = false;
+    let stepHistory = [];
+    let currentStep = 0;
+    let isStepMode = false;
+    
+    const rotorColors = [0xff6f61, 0x81c784, 0xffb74d];
+    const labelSet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    const shiftAngle = (2 * Math.PI) / 26;
+
+    // Enigma I rotor wirings
+    const rotorMappings = [
+      // Rotor I (EKMFLGDQVZNTOWYHXUSPAIBRCJ)
+      ["E","K","M","F","L","G","D","Q","V","Z","N","T","O","W","Y","H","X","U","S","P","A","I","B","R","C","J"],
+      // Rotor II (AJDKSIRUXBLHWTMCQGZNPYFVOE)
+      ["A","J","D","K","S","I","R","U","X","B","L","H","W","T","M","C","Q","G","Z","N","P","Y","F","V","O","E"],
+      // Rotor III (BDFHJLCPRTXVZNYEIWGAKMUSQO)
+      ["B","D","F","H","J","L","C","P","R","T","X","V","Z","N","Y","E","I","W","G","A","K","M","U","S","Q","O"]
+    ];
+
+    // Current rotor positions (0-25)
+    let rotorPositions = [0, 0, 0];
+    let isDragging = false;
+    let previousMousePosition = { x: 0, y: 0 };
+
+    function updatePositionIndicators() {
+      document.getElementById('pos1').textContent = labelSet[rotorPositions[0]];
+      document.getElementById('pos2').textContent = labelSet[rotorPositions[1]];
+      document.getElementById('pos3').textContent = labelSet[rotorPositions[2]];
+    }
+
+    function addStepToHistory(step) {
+      stepHistory.push(step);
+      updateStepByStepDisplay();
+    }
+
+    function clearStepHistory() {
+      stepHistory = [];
+      currentStep = 0;
+      updateStepByStepDisplay();
+    }
+
+    function updateStepByStepDisplay() {
+      const container = document.getElementById('step-by-step');
+      container.innerHTML = '';
+      
+      if (stepHistory.length === 0) {
+        container.innerHTML = '<div class="step-entry">Welcome to the Rotor Encryption Machine. Enter text above and click "Encrypt", "Decrypt", or "Step-by-Step" to see the process.</div>';
+        return;
+      }
+      
+      stepHistory.forEach((step, index) => {
+        const stepDiv = document.createElement('div');
+        stepDiv.className = 'step-entry';
+        
+        if (step.type === 'start') {
+          stepDiv.innerHTML = `<strong>Step ${index+1}:</strong> Starting ${step.operation} of "${step.input}"`;
+        } else if (step.type === 'character') {
+          stepDiv.innerHTML = `
+            <strong>Step ${index+1}:</strong> 
+            Character <span class="step-input">${step.inputChar}</span> → 
+            <span class="step-output">${step.outputChar}</span>
+            <br>
+            <small>Rotor positions: 
+              <span class="step-rotor">${labelSet[step.rotorPositions[0]]}</span> | 
+              <span class="step-rotor">${labelSet[step.rotorPositions[1]]}</span> | 
+              <span class="step-rotor">${labelSet[step.rotorPositions[2]]}</span>
+            </small>
+          `;
+        } else if (step.type === 'complete') {
+          stepDiv.innerHTML = `<strong>Step ${index+1}:</strong> ${step.operation} complete. Result: <span class="step-output">${step.result}</span>`;
+        } else if (step.type === 'rotor_turn') {
+          stepDiv.innerHTML = `<strong>Step ${index+1}:</strong> Rotor turned. New positions: 
+            <span class="step-rotor">${labelSet[step.rotorPositions[0]]}</span> | 
+            <span class="step-rotor">${labelSet[step.rotorPositions[1]]}</span> | 
+            <span class="step-rotor">${labelSet[step.rotorPositions[2]]}</span>`;
+        }
+        
+        container.appendChild(stepDiv);
+      });
+      
+      // Scroll to bottom
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function highlightWiringPath(rotorIndex, inputIndex, outputIndex) {
+      // Remove previous highlights
+      document.querySelectorAll('.wiring-letter').forEach(el => {
+        el.classList.remove('active-wiring');
+      });
+      document.querySelectorAll('.wiring-connection').forEach(el => {
+        el.classList.remove('active-connection');
+      });
+      
+      // Find and highlight the specific wiring line for this rotor
+      const rotorWiringDivs = document.querySelectorAll('.rotor-title');
+      if (rotorWiringDivs.length > rotorIndex) {
+        const rotorDiv = rotorWiringDivs[rotorIndex];
+        let currentDiv = rotorDiv.nextElementSibling;
+        let lineCount = 0;
+        
+        while (currentDiv && lineCount < 26) {
+          if (currentDiv.classList && currentDiv.classList.contains('wiring-line')) {
+            if (lineCount === inputIndex) {
+              // Highlight this line
+              const letters = currentDiv.querySelectorAll('.wiring-letter');
+              const connection = currentDiv.querySelector('.wiring-connection');
+              
+              if (letters.length >= 2) {
+                letters[0].classList.add('active-wiring');
+                letters[1].classList.add('active-wiring');
+              }
+              
+              if (connection) {
+                connection.classList.add('active-connection');
+              }
+              
+              break;
+            }
+            lineCount++;
+          }
+          currentDiv = currentDiv.nextElementSibling;
+        }
+      }
+    }
+
+    function populateRotorSelects() {
+      labelSet.forEach(letter => {
+        for (let i = 1; i <= 3; i++) {
+          const opt = document.createElement('option');
+          opt.value = letter;
+          opt.textContent = letter;
+          document.getElementById(`rotor${i}`).appendChild(opt);
+        }
+      });
+    }
+
+    function createRotor(x, color) {
+      const group = new THREE.Group();
+
+      const geometry = new THREE.CylinderGeometry(25, 25, 30, 64);
+      const material = new THREE.MeshPhongMaterial({ color, shininess: 80 });
+      const rotor = new THREE.Mesh(geometry, material);
+      rotor.rotation.x = Math.PI / 2;
+      rotor.rotation.z = Math.PI / 2;
+      group.add(rotor);
+
+      const radius = 27.5;
+      const spacing = (2* Math.PI) / labelSet.length;
+
+      for (let i = 0; i < labelSet.length; i++) {
+        const char = labelSet[i];
+        const canvas = document.createElement("canvas");
+        canvas.width = 104;
+        canvas.height = 104;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#000";
+        ctx.font = "68px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(char, 42, 42);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        const labelMaterial = new THREE.SpriteMaterial({ map: texture });
+        const sprite = new THREE.Sprite(labelMaterial);
+        sprite.scale.set(6, 6, 2);
+
+        const angle = i * spacing;
+        const y = radius * Math.sin(angle);
+        const z = radius * Math.cos(angle);
+
+        sprite.position.set(0, y, z);
+        group.add(sprite);
+      }
+
+      group.position.x = x;
+      return group;
+    }
+
+    function updateWiringDiagram() {
+      const diagram = document.getElementById('wiring-diagram');
+      diagram.innerHTML = '';
+      
+      // Show wiring for each rotor
+      for (let r = 0; r < 3; r++) {
+        const rotorDiv = document.createElement('div');
+        rotorDiv.innerHTML = `<div class="rotor-title">Rotor ${r+1} Wiring (Position: ${labelSet[rotorPositions[r]]})</div>`;
+        diagram.appendChild(rotorDiv);
+        
+        // Show wiring connections
+        for (let i = 0; i < 26; i++) {
+          const inputChar = labelSet[i];
+          const outputChar = getRotorOutput(r, i);
+          
+          const line = document.createElement('div');
+          line.className = 'wiring-line';
+          line.innerHTML = `
+            <div class="wiring-letter" data-rotor="${r}" data-index="${i}">${inputChar}</div>
+            <div class="wiring-connection"></div>
+            <div class="wiring-letter" data-rotor="${r}" data-index="${(labelSet.indexOf(outputChar) + 26 - rotorPositions[r]) % 26}">${outputChar}</div>
+          `;
+          diagram.appendChild(line);
+        }
+      }
+    }
+
+    function getRotorOutput(rotorIndex, inputIndex) {
+      // Adjust for rotor position
+      const adjustedIndex = (inputIndex + rotorPositions[rotorIndex]) % 26;
+      const mappedChar = rotorMappings[rotorIndex][adjustedIndex];
+      // Adjust back based on rotor position
+      const outputIndex = (labelSet.indexOf(mappedChar) - rotorPositions[rotorIndex] + 26) % 26;
+      return labelSet[outputIndex];
+    }
+
+    function getRotorInput(rotorIndex, outputIndex) {
+      // For decryption, we need to find which input leads to this output
+      const adjustedOutputIndex = (outputIndex + rotorPositions[rotorIndex]) % 26;
+      const targetChar = labelSet[adjustedOutputIndex];
+      
+      // Find which input character maps to this target character
+      const inputCharIndex = rotorMappings[rotorIndex].indexOf(targetChar);
+      const originalInputIndex = (inputCharIndex - rotorPositions[rotorIndex] + 26) % 26;
+      
+      return labelSet[originalInputIndex];
+    }
+
+    function init3D() {
+      const container = document.getElementById("three-container");
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+      camera.position.z = 100;
+
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.appendChild(renderer.domElement);
+
+      const light = new THREE.DirectionalLight(0xffffff, 1);
+      light.position.set(0, 1, 1).normalize();
+      scene.add(light);
+
+      const ambientLight = new THREE.AmbientLight(0x404040);
+      scene.add(ambientLight);
+
+      // Create a group to hold all rotors for easy rotation
+      rotorGroup = new THREE.Group();
+      scene.add(rotorGroup);
+
+      // Create rotors and add them to the group
+      rotors = [
+        createRotor(-45, rotorColors[0]),
+        createRotor(0, rotorColors[1]),
+        createRotor(45, rotorColors[2])
+      ];
+      rotors.forEach(rotor => rotorGroup.add(rotor));
+
+      // Add mouse event listeners for 3D rotation
+      container.addEventListener('mousedown', onMouseDown);
+      container.addEventListener('mousemove', onMouseMove);
+      container.addEventListener('mouseup', onMouseUp);
+      container.addEventListener('mouseleave', onMouseUp);
+      
+      // Add touch event listeners for mobile
+      container.addEventListener('touchstart', onTouchStart, {passive: true});
+      container.addEventListener('touchmove', onTouchMove, {passive: true});
+      container.addEventListener('touchend', onTouchEnd);
+
+      animate();
+      updateWiringDiagram();
+      updatePositionIndicators();
+    }
+
+    function onMouseDown(event) {
+      isDragging = true;
+      previousMousePosition = {
+        x: event.clientX,
+        y: event.clientY
+      };
+    }
+
+    function onMouseMove(event) {
+      if (!isDragging) return;
+      
+      const deltaMove = {
+        x: event.clientX - previousMousePosition.x,
+        y: event.clientY - previousMousePosition.y
+      };
+      
+      // Rotate the entire rotor group in 3D space
+      rotorGroup.rotation.y += deltaMove.x * 0.01;
+      rotorGroup.rotation.x += deltaMove.y * 0.01;
+      
+      previousMousePosition = {
+        x: event.clientX,
+        y: event.clientY
+      };
+    }
+
+    function onMouseUp() {
+      isDragging = false;
+    }
+    
+    function onTouchStart(event) {
+      if (event.touches.length === 1) {
+        isDragging = true;
+        previousMousePosition = {
+          x: event.touches[0].clientX,
+          y: event.touches[0].clientY
+        };
+      }
+    }
+    
+    function onTouchMove(event) {
+      if (!isDragging || event.touches.length !== 1) return;
+      
+      event.preventDefault();
+      
+      const deltaMove = {
+        x: event.touches[0].clientX - previousMousePosition.x,
+        y: event.touches[0].clientY - previousMousePosition.y
+      };
+      
+      // Rotate the entire rotor group in 3D space
+      rotorGroup.rotation.y += deltaMove.x * 0.01;
+      rotorGroup.rotation.x += deltaMove.y * 0.01;
+      
+      previousMousePosition = {
+        x: event.touches[0].clientX,
+        y: event.touches[0].clientY
+      };
+    }
+    
+    function onTouchEnd() {
+      isDragging = false;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      renderer.render(scene, camera);
+    }
+
+    function rotateRotors() {
+      // Rotate the first rotor (relative to the group)
+      rotors[0].rotation.x += shiftAngle;
+      rotorPositions[0] = (rotorPositions[0] + 1) % 26;
+      updateSelect(0, rotors[0].rotation.x);
+      
+      // Check for notch positions (every full rotation)
+      if (rotorPositions[0] % 26 === 0) {
+        rotors[1].rotation.x += shiftAngle;
+        rotorPositions[1] = (rotorPositions[1] + 1) % 26;
+        updateSelect(1, rotors[1].rotation.x);
+        
+        if (rotorPositions[1] % 26 === 0) {
+          rotors[2].rotation.x += shiftAngle;
+          rotorPositions[2] = (rotorPositions[2] + 1) % 26;
+          updateSelect(2, rotors[2].rotation.x);
+        }
+      }
+      
+      updateWiringDiagram();
+      updatePositionIndicators();
+      
+      // Add rotor turn to step history if in step mode
+      if (isStepMode) {
+        addStepToHistory({
+          type: 'rotor_turn',
+          rotorPositions: [...rotorPositions]
+        });
+      }
+    }
+
+    function updateSelect(index, rotationY) {
+      let steps = Math.round((rotationY % (2 * Math.PI)) / shiftAngle);
+      if (steps < 0) steps += 26;
+      document.getElementById(`rotor${index + 1}`).value = labelSet[steps % 26];
+    }
+
+    function setRotorPosition(index) {
+      const selectedLetter = document.getElementById(`rotor${index + 1}`).value;
+      const letterIndex = labelSet.indexOf(selectedLetter);
+      rotors[index].rotation.x = letterIndex * shiftAngle;
+      rotorPositions[index] = letterIndex;
+      updateSelect(index, rotors[index].rotation.x);
+      updateWiringDiagram();
+      updatePositionIndicators();
+    }
+
+    function resetRotors() {
+      rotors.forEach((rotor, i) => {
+        rotor.rotation.x = 0;
+        rotorPositions[i] = 0;
+        document.getElementById(`rotor${i + 1}`).value = "A";
+      });
+      updateWiringDiagram();
+      updatePositionIndicators();
+      clearStepHistory();
+    }
+
+    function processThroughRotors(char, decrypt = false, logStep = false) {
+      if (!/[A-Za-z]/.test(char)) return char;
+      
+      let result = char.toUpperCase();
+      let originalCase = char === char.toLowerCase();
+      let stepDetails = {
+        inputChar: char,
+        rotorPositions: [...rotorPositions],
+        path: []
+      };
+      
+      if (decrypt) {
+        // Reverse path through rotors (3->2->1)
+        for (let i = 2; i >= 0; i--) {
+          const inputIndex = labelSet.indexOf(result);
+          result = getRotorInput(i, inputIndex);
+          stepDetails.path.push({
+            rotor: i,
+            input: labelSet[inputIndex],
+            output: result
+          });
+          
+          // Highlight wiring for this step
+          if (logStep) {
+            setTimeout(() => {
+              highlightWiringPath(i, inputIndex, labelSet.indexOf(result));
+            }, 100);
+          }
+        }
+      } else {
+        // Forward path through rotors (1->2->3)
+        for (let i = 0; i < 3; i++) {
+          const inputIndex = labelSet.indexOf(result);
+          result = getRotorOutput(i, inputIndex);
+          stepDetails.path.push({
+            rotor: i,
+            input: labelSet[inputIndex],
+            output: result
+          });
+          
+          // Highlight wiring for this step
+          if (logStep) {
+            setTimeout(() => {
+              highlightWiringPath(i, inputIndex, labelSet.indexOf(result));
+            }, 100);
+          }
+        }
+      }
+      
+      const finalResult = originalCase ? result.toLowerCase() : result;
+      stepDetails.outputChar = finalResult;
+      
+      if (logStep) {
+        addStepToHistory({
+          type: 'character',
+          ...stepDetails
+        });
+      }
+      
+      return finalResult;
+    }
+
+    async function encryptText() {
+      const input = document.getElementById("inputText").value;
+      let output = '';
+      
+      clearStepHistory();
+      isStepMode = false;
+      
+      addStepToHistory({
+        type: 'start',
+        operation: 'encryption',
+        input: input
+      });
+      
+      for (let i = 0; i < input.length; i++) {
+        const char = input[i];
+        output += processThroughRotors(char, false, true);
+        rotateRotors();
+        
+        // Small delay to see the wiring highlight
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
+      
+      document.getElementById("outputText").value = output;
+      
+      addStepToHistory({
+        type: 'complete',
+        operation: 'encryption',
+        result: output
+      });
+    }
+
+    async function decryptText() {
+      const input = document.getElementById("inputText").value;
+      let output = '';
+      
+      clearStepHistory();
+      isStepMode = false;
+      
+      addStepToHistory({
+        type: 'start',
+        operation: 'decryption',
+        input: input
+      });
+      
+      for (let i = 0; i < input.length; i++) {
+        const char = input[i];
+        output += processThroughRotors(char, true, true);
+        rotateRotors();
+        
+        // Small delay to see the wiring highlight
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
+      
+      document.getElementById("outputText").value = output;
+      
+      addStepToHistory({
+        type: 'complete',
+        operation: 'decryption',
+        result: output
+      });
+    }
+
+    async function processStepByStep() {
+      const input = document.getElementById("inputText").value;
+      let output = '';
+      
+      clearStepHistory();
+      isStepMode = true;
+      
+      addStepToHistory({
+        type: 'start',
+        operation: 'step-by-step processing',
+        input: input
+      });
+      
+      for (let i = 0; i < input.length; i++) {
+        const char = input[i];
+        
+        // Process character
+        output += processThroughRotors(char, false, true);
+        
+        // Update output text
+        document.getElementById("outputText").value = output;
+        
+        // Rotate rotors and show step
+        rotateRotors();
+        
+        // Wait for user to click continue (for true step-by-step)
+        // For now, we'll just delay
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+      
+      addStepToHistory({
+        type: 'complete',
+        operation: 'step-by-step processing',
+        result: output
+      });
+    }
+
+    window.onload = () => {
+      init3D();
+      populateRotorSelects();
+      resetRotors();
+    };
+
+    window.addEventListener('resize', () => {
+      const container = document.getElementById("three-container");
+      if (container && camera && renderer) {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      }
+    });
+  </script>
+</body>
+</html>
